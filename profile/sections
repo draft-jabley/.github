@@ -1,0 +1,20 @@
+# The sections of the list of drafts on the profile page, in order.
+#
+# A line that starts in the first column is a section's heading. The
+# indented lines under it name the drafts that go in it, or match them
+# with * and ?, as the shell does. A draft goes in the section of the
+# first pattern that matches it. A bare * catches every draft that no
+# other pattern does, so new drafts land there until they are given a
+# place. Within a section, drafts are listed by name.
+
+DNS and Other Stories
+  *
+
+Post-Quantum DNSSEC
+  draft-jabley-dnsop-local-signing-algorithm-policy
+  draft-jabley-dnsop-pq-dnssec-transition
+  draft-jabley-dnsop-selective-rrsig
+  draft-jabley-regext-allowable-dnssec-parameters
+
+Routing
+  draft-jabley-grow-*
