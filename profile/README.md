@@ -1,18 +1,16 @@
 # draft-jabley
 
 Internet-Drafts written by Joe Abley, some of them with co-authors,
-each in its own repository. Joe herds them all.
+each in its own repository. Joe acts as principal cat-herder, or occasionally as a cat.
 
-Each repository builds its draft with
+Each repository builds its draft with Martin Thompson's
 [i-d-template](https://github.com/martinthomson/i-d-template). The
 editor's copy is the latest text; the Datatracker has what was last
-submitted. Comments are welcome as issues or pull requests in the
+submitted. Contributions are welcome as issues or pull requests in the
 draft's repository, on the mailing list the draft names, or by mail to
 the authors.
 
-## Drafts
-
-<!-- drafts:begin -->
+## DNS and Other Stories
 
 ### The ADDR Pseudo Query Type
 
@@ -24,6 +22,8 @@ not yet submitted · [Source](https://github.com/draft-jabley/draft-jabley-dnsop
 > In the DNS, a single domain name can be associated with multiple addresses.  Each address belongs to a single address family, such as IPv4 or IPv6.  In the case where a name maps to addresses from different address families, retrieving all addresses requires multiple separate queries, one per address family, since the addresses for each address family are published separately in the DNS in different resource record sets, each with their own type. This requires a client that wants to obtain all addresses to make multiple queries.
 >
 > This document describes the implementation and deployment a new, meta query type that allows the initiator of a query to send a single query and the responder to reply with the set of all IPv4 and IPv6 addresses that exist at the query name.
+
+## Post-Quantum DNSSEC
 
 ### Supporting Post-Quantum Algorithms in DNSSEC with Local Resolver Policy
 
@@ -52,6 +52,17 @@ Joe Abley (Cloudflare)
 
 > Signatures made with post-quantum algorithms are much larger than those made with the traditional algorithms in common use with DNSSEC. A zone that is signed with both kinds of algorithm during a transition produces responses that some resolvers, and some of the networks between them and authoritative servers, cannot receive reliably over UDP. This document allows an authoritative server to omit some of the RRSIG records that cover an RRset in a response sent over UDP, provided that at least one signature remains that every conforming validator is able to use. Responses with omitted signatures are marked with an Extended DNS Error, and are never sent over stream transports, so that a resolver that wants every signature can always obtain them. Zone signing requirements are unchanged, and validators need no change to validate the responses. This document updates RFC 4035.
 
+### Acceptance of DNSSEC Parameters in EPP
+
+`draft-jabley-regext-allowable-dnssec-parameters`<br>
+Joe Abley (Cloudflare)
+
+[Editor's copy](https://draft-jabley.github.io/draft-jabley-regext-allowable-dnssec-parameters/draft-jabley-regext-allowable-dnssec-parameters.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-regext-allowable-dnssec-parameters/): -03, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-regext-allowable-dnssec-parameters)
+
+> The Extensible Provisioning Protocol (EPP) is used to submit DNSSEC parameters for domain names to domain name registries. Registries and registrars often restrict the values they accept, and those restrictions vary from registry to registry. The resulting uncertainty makes it difficult for DNS operators to adopt new algorithms. This document recommends that registries and registrars base their acceptance policies on the IANA registries for DNSSEC algorithms and digest types, and distinguishes between values that can be accepted without any local implementation, which are to be accepted unless denied, and values that require the registry to implement something first, which may be rejected until it has done so. It also describes how this policy relates to existing recommendations for CDS and CDNSKEY processing.
+
+## Routing
+
 ### Operation of Anycast Services
 
 `draft-jabley-grow-rfc4786bis`<br>
@@ -65,14 +76,7 @@ Joe Abley (Cloudflare), Kurtis Lindqvist (ICANN)
 >
 > This document obsoletes RFC 4786 and RFC 6382.
 
-### Acceptance of DNSSEC Parameters in EPP
 
-`draft-jabley-regext-allowable-dnssec-parameters`<br>
-Joe Abley (Cloudflare)
-
-[Editor's copy](https://draft-jabley.github.io/draft-jabley-regext-allowable-dnssec-parameters/draft-jabley-regext-allowable-dnssec-parameters.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-regext-allowable-dnssec-parameters/): -03, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-regext-allowable-dnssec-parameters)
-
-> The Extensible Provisioning Protocol (EPP) is used to submit DNSSEC parameters for domain names to domain name registries. Registries and registrars often restrict the values they accept, and those restrictions vary from registry to registry. The resulting uncertainty makes it difficult for DNS operators to adopt new algorithms. This document recommends that registries and registrars base their acceptance policies on the IANA registries for DNSSEC algorithms and digest types, and distinguishes between values that can be accepted without any local implementation, which are to be accepted unless denied, and values that require the registry to implement something first, which may be rejected until it has done so. It also describes how this policy relates to existing recommendations for CDS and CDNSKEY processing.
 
 <!-- drafts:end -->
 
