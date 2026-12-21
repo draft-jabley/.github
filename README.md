@@ -13,13 +13,17 @@ each draft's title, authors and abstract from there, and its latest
 submitted revision from the Datatracker. A new draft repository appears
 by the next morning, with nothing to do here.
 
-Edit the text around the `<!-- drafts:begin -->` and
-`<!-- drafts:end -->` lines freely; what is between them is rewritten.
+The list is in the sections that [profile/sections](profile/sections)
+gives, which says which drafts go where; a new draft lands in the
+section with a bare `*` until it is given a place. Edit the text
+around the `<!-- drafts:begin -->` and `<!-- drafts:end -->` lines in
+profile/README.md freely; what is between them is rewritten, so
+arrange the list in profile/sections rather than there.
 
 To try it by hand, with gh(1), jq(1) and curl(1):
 
     tools/drafts fetch draft-jabley /tmp/drafts
-    tools/drafts render draft-jabley /tmp/drafts profile/README.md
+    tools/drafts render draft-jabley /tmp/drafts profile/README.md profile/sections
 
 Problems or suggestions: an issue or pull request here, or mail to
 jabley@strandkip.nl.

@@ -20,7 +20,8 @@
 
 # Each night, and whenever the profile changes, rebuild the list of
 # drafts in profile/README.md from the drafts' own sources and the
-# Datatracker. tools/drafts does the work. GITHUB_TOKEN is enough: the
+# Datatracker, in the sections profile/sections gives. tools/drafts
+# does the work. GITHUB_TOKEN is enough: the
 # drafts are public, and the only write is to this repository.
 
 name: profile
@@ -56,7 +57,7 @@ jobs:
       - name: Rebuild the list
         run: |
           d=$RUNNER_TEMP/drafts
-          sh tools/drafts render "$GITHUB_REPOSITORY_OWNER" "$d" profile/README.md >"$d/README.md"
+          sh tools/drafts render "$GITHUB_REPOSITORY_OWNER" "$d" profile/README.md profile/sections >"$d/README.md"
           cp "$d/README.md" profile/README.md
           if git diff --quiet
           then

@@ -10,74 +10,7 @@ submitted. Contributions are welcome as issues or pull requests in the
 draft's repository, on the mailing list the draft names, or by mail to
 the authors.
 
-## DNS and Other Stories
-
-### The ADDR Pseudo Query Type
-
-`draft-jabley-dnsop-addr-query`<br>
-Joe Abley (Cloudflare)
-
-not yet submitted · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-addr-query)
-
-> In the DNS, a single domain name can be associated with multiple addresses.  Each address belongs to a single address family, such as IPv4 or IPv6.  In the case where a name maps to addresses from different address families, retrieving all addresses requires multiple separate queries, one per address family, since the addresses for each address family are published separately in the DNS in different resource record sets, each with their own type. This requires a client that wants to obtain all addresses to make multiple queries.
->
-> This document describes the implementation and deployment a new, meta query type that allows the initiator of a query to send a single query and the responder to reply with the set of all IPv4 and IPv6 addresses that exist at the query name.
-
-## Post-Quantum DNSSEC
-
-### Supporting Post-Quantum Algorithms in DNSSEC with Local Resolver Policy
-
-`draft-jabley-dnsop-local-signing-algorithm-policy`<br>
-Joe Abley (Cloudflare)
-
-[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-local-signing-algorithm-policy/draft-jabley-dnsop-local-signing-algorithm-policy.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-local-signing-algorithm-policy/): -01, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-local-signing-algorithm-policy)
-
-> Security-aware resolvers validate signatures, where available, in order to protect their clients from inauthentic data.  DNSSEC treats all algorithms as equal when it comes to validation, such that a single valid signature is considered sufficient proof of authenticity, and data are only to be judged to be inauthentic if all available signatures are found to be invalid. However, a resolver might have a different local policy, e.g. in its handling of post-quantum signatures.  This document discusses such local policy and defines an Extended DNS Error that a resolver can use to indicate to a client that a response failed validation because of it.
-
-### A Transition Plan for Post-Quantum DNSSEC
-
-`draft-jabley-dnsop-pq-dnssec-transition`<br>
-Joe Abley (Cloudflare)
-
-[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-pq-dnssec-transition/draft-jabley-dnsop-pq-dnssec-transition.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-pq-dnssec-transition/): -00, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-pq-dnssec-transition)
-
-> The cryptographic algorithms in common use with DNSSEC are expected to be vulnerable to a cryptographically relevant quantum computer. Post-quantum signature algorithms have been assigned codepoints for use with DNSSEC, but they have much larger keys or signatures, are not widely supported by validators, and cannot simply replace the algorithms in use today without leaving most validators unable to authenticate anything. This document describes a pragmatic, incremental plan for moving DNSSEC to post-quantum algorithms using mechanisms that exist or are being proposed separately: acceptance of new algorithms by registries, dual signing with selective inclusion of signatures in responses, an opt-in validation policy for resolvers that want post-quantum protection, and the eventual retirement of traditional algorithms. It is candid about what each phase does and does not protect against. The plan does not choose a post-quantum algorithm.
-
-### Selective Inclusion of DNSSEC Signatures in Authoritative Responses
-
-`draft-jabley-dnsop-selective-rrsig`<br>
-Joe Abley (Cloudflare)
-
-[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-selective-rrsig/draft-jabley-dnsop-selective-rrsig.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-selective-rrsig/): -00, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-selective-rrsig)
-
-> Signatures made with post-quantum algorithms are much larger than those made with the traditional algorithms in common use with DNSSEC. A zone that is signed with both kinds of algorithm during a transition produces responses that some resolvers, and some of the networks between them and authoritative servers, cannot receive reliably over UDP. This document allows an authoritative server to omit some of the RRSIG records that cover an RRset in a response sent over UDP, provided that at least one signature remains that every conforming validator is able to use. Responses with omitted signatures are marked with an Extended DNS Error, and are never sent over stream transports, so that a resolver that wants every signature can always obtain them. Zone signing requirements are unchanged, and validators need no change to validate the responses. This document updates RFC 4035.
-
-### Acceptance of DNSSEC Parameters in EPP
-
-`draft-jabley-regext-allowable-dnssec-parameters`<br>
-Joe Abley (Cloudflare)
-
-[Editor's copy](https://draft-jabley.github.io/draft-jabley-regext-allowable-dnssec-parameters/draft-jabley-regext-allowable-dnssec-parameters.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-regext-allowable-dnssec-parameters/): -03, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-regext-allowable-dnssec-parameters)
-
-> The Extensible Provisioning Protocol (EPP) is used to submit DNSSEC parameters for domain names to domain name registries. Registries and registrars often restrict the values they accept, and those restrictions vary from registry to registry. The resulting uncertainty makes it difficult for DNS operators to adopt new algorithms. This document recommends that registries and registrars base their acceptance policies on the IANA registries for DNSSEC algorithms and digest types, and distinguishes between values that can be accepted without any local implementation, which are to be accepted unless denied, and values that require the registry to implement something first, which may be rejected until it has done so. It also describes how this policy relates to existing recommendations for CDS and CDNSKEY processing.
-
-## Routing
-
-### Operation of Anycast Services
-
-`draft-jabley-grow-rfc4786bis`<br>
-Joe Abley (Cloudflare), Kurtis Lindqvist (ICANN)
-
-[Editor's copy](https://draft-jabley.github.io/draft-jabley-grow-rfc4786bis/draft-jabley-grow-rfc4786bis.html) · not yet submitted · [Source](https://github.com/draft-jabley/draft-jabley-grow-rfc4786bis)
-
-> As the Internet has grown, many services with high availability requirements have come to be distributed using anycast. RFC 4786 described the operation of such services at a time when anycast was used mainly for the DNS, and when a change of route in the middle of a transaction was treated as a rare nuisance to be warned about.
->
-> Twenty years later anycast carries long-lived, stateful, encrypted sessions, is used for the source addresses of outbound traffic as well as for the destination addresses of services, and is deployed by operators who engineer flow stability rather than hope for it. This document updates the guidance accordingly. It retains the routing and operational advice of RFC 4786 that remains sound, adds guidance on anticipating, measuring and repairing flows disrupted by routing change, and revisits the use of anycast in routing security and in the mitigation of denial-of-service attacks.
->
-> This document obsoletes RFC 4786 and RFC 6382.
-
-
-
+<!-- drafts:begin -->
 <!-- drafts:end -->
 
 This list is rebuilt each night from the drafts' sources by
