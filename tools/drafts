@@ -67,6 +67,7 @@ fetch()
   gh api --paginate "orgs/$org/repos?type=public&per_page=100" \
     --jq '.[] | select(.private == false and .archived == false and .fork == false and .name != ".github") | .name + "\t" + (if .has_pages then "yes" else "no" end)' \
     >"$dir/repos" || exit 1
+  echo "drafts: $(wc -l <"$dir/repos") repositories" >&2
   while IFS='	' read -r repo pages
   do
     mkdir -p "$dir/$repo" || exit 1
@@ -75,6 +76,7 @@ fetch()
       --jq '.[] | select(.type == "file") | .name' >"$dir/$repo.ls" \
       2>"$dir/$repo.err"
     then
+      cat "$dir/$repo.err" >&2
       grep -q 'HTTP 404' "$dir/$repo.err" || {
         cat "$dir/$repo.err" >&2
         exit 1
@@ -89,6 +91,7 @@ fetch()
           "repos/$org/$repo/contents/$file" >"$dir/$repo/$file" || exit 1
         datatracker "${file%.*}" >"$dir/$repo/${file%.*}.dt" || exit 1
       done || exit 1
+    echo "drafts: $repo: $(grep -cE '^draft-[a-z0-9-]+\.(md|xml)$' "$dir/$repo.ls") drafts" >&2
     rm -f "${dir:?}/${repo:?}.ls"
   done <"$dir/repos"
 }
