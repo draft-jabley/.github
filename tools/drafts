@@ -76,7 +76,6 @@ fetch()
       --jq '.[] | select(.type == "file") | .name' >"$dir/$repo.ls" \
       2>"$dir/$repo.err"
     then
-      cat "$dir/$repo.err" >&2
       grep -q 'HTTP 404' "$dir/$repo.err" || {
         cat "$dir/$repo.err" >&2
         exit 1
@@ -91,7 +90,7 @@ fetch()
           "repos/$org/$repo/contents/$file" >"$dir/$repo/$file" || exit 1
         datatracker "${file%.*}" >"$dir/$repo/${file%.*}.dt" || exit 1
       done || exit 1
-    echo "drafts: $repo: $(grep -cE '^draft-[a-z0-9-]+\.(md|xml)$' "$dir/$repo.ls") drafts" >&2
+    echo "drafts: $repo: $(grep -cE '^draft-[a-z0-9-]+\.(md|xml)$' "$dir/$repo.ls") draft files" >&2
     rm -f "${dir:?}/${repo:?}.ls"
   done <"$dir/repos"
 }
