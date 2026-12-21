@@ -1,0 +1,69 @@
+#
+# Copyright (c) 2026 Joe Abley
+#
+# Permission to use, copy, modify, and distribute this software for any
+# purpose with or without fee is hereby granted, provided that the above
+# copyright notice and this permission notice appear in all copies.
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+# WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+# MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+# ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+# WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+# ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+# OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+#
+# Where any part of this software is not protected by copyright, the
+# author claims no rights in it, and anyone may use, copy, modify and
+# distribute it for any purpose without restriction. The disclaimer
+# above applies to it too.
+
+# Each night, and whenever the profile changes, rebuild the list of
+# drafts in profile/README.md from the drafts' own sources and the
+# Datatracker. tools/drafts does the work. GITHUB_TOKEN is enough: the
+# drafts are public, and the only write is to this repository.
+
+name: profile
+
+on:
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'profile/**'
+      - 'tools/**'
+      - '.github/workflows/profile.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh tools/drafts fetch "$GITHUB_REPOSITORY_OWNER" "$RUNNER_TEMP/drafts"
+
+      - name: Rebuild the list
+        run: |
+          d=$RUNNER_TEMP/drafts
+          sh tools/drafts render "$GITHUB_REPOSITORY_OWNER" "$d" profile/README.md >"$d/README.md"
+          cp "$d/README.md" profile/README.md
+          if git diff --quiet
+          then
+            echo 'nothing changed'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m 'Bring the list of drafts up to date' profile
+          git push

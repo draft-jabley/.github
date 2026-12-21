@@ -1,0 +1,477 @@
+#!/bin/sh
+#
+# Copyright (c) 2026 Joe Abley
+#
+# Permission to use, copy, modify, and distribute this software for any
+# purpose with or without fee is hereby granted, provided that the above
+# copyright notice and this permission notice appear in all copies.
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+# WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+# MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+# ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+# WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+# ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+# OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+#
+# Where any part of this software is not protected by copyright, the
+# author claims no rights in it, and anyone may use, copy, modify and
+# distribute it for any purpose without restriction. The disclaimer
+# above applies to it too.
+#
+# drafts: list the Internet-Drafts kept in an organisation's
+# repositories, with their titles, authors and abstracts, for the
+# organisation's profile page.
+#
+# usage: drafts fetch ORG DIR
+#        drafts render ORG DIR FILE
+#
+# fetch finds ORG's public repositories that are neither archived nor
+# forks, and in each, the files at the top of its default branch named
+# draft-*.md (kramdown-rfc) or draft-*.xml (xml2rfc). It copies each
+# into DIR/REPO/, and writes, for each draft, DIR/REPO/NAME.dt: what
+# the Datatracker knows of its latest submitted revision, as
+# "rev<TAB>NN" and "date<TAB>YYYY-MM-DD" lines, or nothing if it has
+# never been submitted. DIR/repos lists "REPO<TAB>PAGES" lines, PAGES
+# "yes" if the repository publishes GitHub Pages.
+#
+# render prints FILE with the lines between "<!-- drafts:begin -->"
+# and "<!-- drafts:end -->" replaced by one entry per draft, ordered by
+# name.
+#
+# A draft's name is its file's, less ".md" or ".xml"; a "-latest" or
+# "-NN" docname inside it does not matter.
+#
+# Exits 0 on success, 1 on failure, 2 on usage errors.
+
+set -u
+
+usage()
+{
+  echo 'usage: drafts fetch ORG DIR' >&2
+  echo '       drafts render ORG DIR FILE' >&2
+  exit 2
+}
+
+fetch()
+{
+  org=$1
+  dir=$2
+  mkdir -p "$dir" || exit 1
+  gh api --paginate "orgs/$org/repos?type=public&per_page=100" \
+    --jq '.[] | select(.private == false and .archived == false and .fork == false and .name != ".github") | .name + "\t" + (if .has_pages then "yes" else "no" end)' \
+    >"$dir/repos" || exit 1
+  while IFS='	' read -r repo pages
+  do
+    mkdir -p "$dir/$repo" || exit 1
+    # An empty repository has no contents: a 404, and no drafts.
+    if ! gh api "repos/$org/$repo/contents" \
+      --jq '.[] | select(.type == "file") | .name' >"$dir/$repo.ls" \
+      2>"$dir/$repo.err"
+    then
+      grep -q 'HTTP 404' "$dir/$repo.err" || {
+        cat "$dir/$repo.err" >&2
+        exit 1
+      }
+      : >"$dir/$repo.ls"
+    fi
+    rm -f "${dir:?}/${repo:?}.err"
+    grep -E '^draft-[a-z0-9-]+\.(md|xml)$' "$dir/$repo.ls" |
+      while read -r file
+      do
+        gh api -H 'Accept: application/vnd.github.raw' \
+          "repos/$org/$repo/contents/$file" >"$dir/$repo/$file" || exit 1
+        datatracker "${file%.*}" >"$dir/$repo/${file%.*}.dt" || exit 1
+      done || exit 1
+    rm -f "${dir:?}/${repo:?}.ls"
+  done <"$dir/repos"
+}
+
+# datatracker NAME: print the rev and date lines for NAME's latest
+# submitted revision, or nothing if the Datatracker has none. Any
+# failure but a 404 is a failure, so that an outage cannot make every
+# draft look unsubmitted.
+datatracker()
+{
+  out=$(curl -sS -w '\n%{http_code}' \
+    "https://datatracker.ietf.org/doc/$1/doc.json") || return 1
+  code=$(printf '%s\n' "$out" | tail -n 1)
+  case $code in
+    200)
+      printf '%s\n' "$out" | sed '$d' |
+        jq -r '"rev\t" + .rev, "date\t" + (.time | .[0:10])'
+      ;;
+
+    404)
+      :
+      ;;
+
+    *)
+      echo "drafts: datatracker: $1: HTTP $code" >&2
+      return 1
+      ;;
+  esac
+}
+
+# meta FILE: print "title<TAB>T", "author<TAB>NAME<TAB>ORG" for each
+# author and "para<TAB>TEXT" for each paragraph of the abstract.
+meta()
+{
+  case $1 in
+    *.md)
+      meta_md "$1"
+      ;;
+
+    *.xml)
+      meta_xml "$1"
+      ;;
+  esac
+}
+
+# kramdown-rfc: YAML front matter, then "--- abstract".
+meta_md()
+{
+  awk '
+    function unquote(v) {
+      sub(/^[ \t]+/, "", v)
+      if (v ~ /^"/) {
+        sub(/^"/, "", v)
+        sub(/"[ \t]*$/, "", v)
+        gsub(/\\"/, "\"", v)
+      } else if (v ~ /^\047/) {
+        sub(/^\047/, "", v)
+        sub(/\047[ \t]*$/, "", v)
+        gsub(/\047\047/, "\047", v)
+      } else {
+        sub(/[ \t]+#.*$/, "", v)
+        sub(/[ \t]+$/, "", v)
+      }
+      return v
+    }
+
+    function flush() {
+      if (n > 0 || o != "")
+        printf "author\t%s\t%s\n", (full != "" ? full : n), o
+      full = ""
+      n = ""
+      o = ""
+    }
+
+    function endpara() {
+      if (para != "")
+        printf "para\t%s\n", para
+      para = ""
+    }
+
+    NR == 1 && /^---[ \t]*$/ {
+      front = 1
+      next
+    }
+
+    front && /^--- / {
+      if (inauthor)
+        flush()
+      front = 0
+      inauthor = 0
+    }
+
+    front {
+      if ($0 ~ /^[A-Za-z_][A-Za-z0-9_-]*:/) {
+        if (inauthor)
+          flush()
+        inauthor = 0
+        i = index($0, ":")
+        k = substr($0, 1, i - 1)
+        if (k == "title")
+          printf "title\t%s\n", unquote(substr($0, i + 1))
+        else if (k == "author")
+          inauthor = 1
+        next
+      }
+      if (!inauthor)
+        next
+      line = $0
+      if (line ~ /^[ \t]*-/) {
+        flush()
+        sub(/^[ \t]*-[ \t]*/, "", line)
+      }
+      sub(/^[ \t]+/, "", line)
+      i = index(line, ":")
+      if (i == 0)
+        next
+      k = substr(line, 1, i - 1)
+      v = unquote(substr(line, i + 1))
+      if (k == "fullname")
+        full = v
+      else if (k == "name")
+        n = v
+      else if (k == "organization" || k == "org")
+        o = v
+      next
+    }
+
+    /^--- abstract/ {
+      inabs = 1
+      next
+    }
+
+    inabs && /^--- / {
+      exit
+    }
+
+    inabs && /^\{:/ {
+      next
+    }
+
+    inabs && /^[ \t]*$/ {
+      endpara()
+      next
+    }
+
+    inabs {
+      line = $0
+      sub(/^[ \t]+/, "", line)
+      sub(/[ \t]+$/, "", line)
+      para = (para == "") ? line : para " " line
+    }
+
+    END {
+      endpara()
+    }
+  ' "$1"
+}
+
+# xml2rfc v2 or v3: the first <title>, each <author>, and the <t>
+# elements of <abstract>.
+meta_xml()
+{
+  awk '
+    function text(s,    out, t, st, len) {
+      # An empty <xref target="RFC1035"/> stands for its target.
+      out = ""
+      while (match(s, /<xref[^>]*\/>/)) {
+        st = RSTART
+        len = RLENGTH
+        t = attr(substr(s, st, len), "target")
+        if (t ~ /^RFC[0-9]+$/)
+          t = "RFC " substr(t, 4) + 0
+        out = out substr(s, 1, st - 1) t
+        s = substr(s, st + len)
+      }
+      s = out s
+      gsub(/<[^>]*>/, "", s)
+      gsub(/[ \t\r\n]+/, " ", s)
+      sub(/^ /, "", s)
+      sub(/ $/, "", s)
+      return unent(s)
+    }
+
+    function unent(s) {
+      gsub(/&lt;/, "<", s)
+      gsub(/&gt;/, ">", s)
+      gsub(/&quot;/, "\"", s)
+      gsub(/&apos;/, "\047", s)
+      gsub(/&amp;/, "\\&", s)
+      return s
+    }
+
+    function attr(tag, a,    v) {
+      if (!match(tag, a "=\"[^\"]*\""))
+        return ""
+      v = substr(tag, RSTART + length(a) + 2, RLENGTH - length(a) - 3)
+      return unent(v)
+    }
+
+    {
+      s = s $0 "\n"
+    }
+
+    END {
+      i = index(s, "<front")
+      if (i == 0)
+        exit
+      s = substr(s, i)
+      if (match(s, /<title[^>]*>[^<]*<\/title>/))
+        printf "title\t%s\n", text(substr(s, RSTART, RLENGTH))
+      rest = s
+      while (match(rest, /<author[ >][^>]*>/)) {
+        tag = substr(rest, RSTART, RLENGTH)
+        rest = substr(rest, RSTART + RLENGTH)
+        o = ""
+        e = index(rest, "</author>")
+        body = (e > 0 && tag !~ /\/>$/) ? substr(rest, 1, e) : ""
+        if (match(body, /<organization[^>]*>[^<]*<\/organization>/))
+          o = text(substr(body, RSTART, RLENGTH))
+        printf "author\t%s\t%s\n", attr(tag, "fullname"), o
+      }
+      a = index(s, "<abstract")
+      b = index(s, "</abstract>")
+      if (a == 0 || b < a)
+        exit
+      abs = substr(s, a, b - a)
+      while (match(abs, /<t[ >]/)) {
+        abs = substr(abs, RSTART)
+        e = index(abs, "</t>")
+        if (e == 0)
+          break
+        p = text(substr(abs, 1, e - 1))
+        if (p != "")
+          printf "para\t%s\n", p
+        abs = substr(abs, e + 4)
+      }
+    }
+  ' "$1"
+}
+
+# entry ORG REPO PAGES FILE DTFILE: one draft's entry, in Markdown.
+entry()
+{
+  meta "$4" | awk -v org="$1" -v repo="$2" -v pages="$3" \
+    -v file="$4" -v dtfile="$5" '
+    function refs(s,    out, r, a) {
+      # kramdown-rfc references, {{RFC4035}} or {{?I-D.foo-bar}},
+      # become what a reader would write: "RFC 4035", "draft-foo-bar".
+      out = ""
+      while (match(s, /\{\{[^}]*\}\}/)) {
+        r = substr(s, RSTART + 2, RLENGTH - 4)
+        out = out substr(s, 1, RSTART - 1)
+        s = substr(s, RSTART + RLENGTH)
+        sub(/^[?!]/, "", r)
+        sub(/[ \t]*,.*$/, "", r)
+        if (r ~ /^RFC[0-9]+$/)
+          a = "RFC " substr(r, 4) + 0
+        else if (r ~ /^I-D\./)
+          a = "draft-" substr(r, 5)
+        else
+          a = r
+        out = out a
+      }
+      return out s
+    }
+
+    BEGIN {
+      name = file
+      sub(/^.*\//, "", name)
+      sub(/\.(md|xml)$/, "", name)
+      while ((getline line < dtfile) > 0) {
+        i = index(line, "\t")
+        dt[substr(line, 1, i - 1)] = substr(line, i + 1)
+      }
+      close(dtfile)
+    }
+
+    {
+      i = index($0, "\t")
+      k = substr($0, 1, i - 1)
+      v = substr($0, i + 1)
+    }
+
+    k == "title" && title == "" {
+      title = v
+    }
+
+    k == "author" {
+      j = index(v, "\t")
+      who = substr(v, 1, j - 1)
+      o = substr(v, j + 1)
+      if (who == "")
+        next
+      if (o != "")
+        who = who " (" o ")"
+      authors = (authors == "") ? who : authors ", " who
+    }
+
+    k == "para" {
+      paras[++np] = refs(v)
+    }
+
+    END {
+      if (title == "")
+        title = name
+      printf "### %s\n\n", title
+      printf "`%s`", name
+      if (authors != "")
+        printf "<br>\n%s", authors
+      printf "\n\n"
+      links = ""
+      if (pages == "yes")
+        links = "[Editor\047s copy](https://" org ".github.io/" repo "/" name ".html)"
+      dtl = "[Datatracker](https://datatracker.ietf.org/doc/" name "/)"
+      if ("rev" in dt)
+        s = dtl ": -" dt["rev"] ", " dt["date"]
+      else
+        s = "not yet submitted"
+      links = (links == "") ? s : links " · " s
+      links = links " · [Source](https://github.com/" org "/" repo ")"
+      printf "%s\n\n", links
+      for (i = 1; i <= np; i++)
+        printf "> %s\n%s", paras[i], (i < np) ? ">\n" : ""
+    }
+  '
+}
+
+render()
+{
+  org=$1
+  dir=$2
+  file=$3
+  list=$dir/list.md
+  : >"$list" || exit 1
+  # Every draft, by name, with its repository: "NAME<TAB>REPO<TAB>PAGES".
+  while IFS='	' read -r repo pages
+  do
+    for f in "$dir/$repo"/draft-*.md "$dir/$repo"/draft-*.xml
+    do
+      [ -f "$f" ] || continue
+      n=${f##*/}
+      printf '%s\t%s\t%s\t%s\n' "${n%.*}" "$repo" "$pages" "$f"
+    done
+  done <"$dir/repos" | sort | while IFS='	' read -r name repo pages f
+  do
+    [ -s "$list" ] && echo >>"$list"
+    entry "$org" "$repo" "$pages" "$f" "$dir/$repo/$name.dt" >>"$list" ||
+      exit 1
+  done || exit 1
+  if ! grep -q '^<!-- drafts:begin -->$' "$file" ||
+    ! grep -q '^<!-- drafts:end -->$' "$file"
+  then
+    echo "drafts: $file: no drafts:begin and drafts:end lines" >&2
+    exit 1
+  fi
+  awk -v list="$list" '
+    $0 == "<!-- drafts:begin -->" {
+      print
+      print ""
+      while ((getline line < list) > 0)
+        print line
+      print ""
+      skip = 1
+      next
+    }
+
+    $0 == "<!-- drafts:end -->" {
+      skip = 0
+    }
+
+    !skip
+  ' "$file"
+}
+
+[ $# -ge 1 ] || usage
+cmd=$1
+shift
+case $cmd in
+  fetch)
+    [ $# -eq 2 ] || usage
+    fetch "$1" "$2"
+    ;;
+
+  render)
+    [ $# -eq 3 ] || usage
+    render "$1" "$2" "$3"
+    ;;
+
+  *)
+    usage
+    ;;
+esac
