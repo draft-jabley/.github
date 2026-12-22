@@ -14,16 +14,27 @@ the authors.
 
 ## DNS and Other Stories
 
-### The ADDR Pseudo Query Type
+### The BUNDLE Pseudo Query Type
 
-`draft-jabley-dnsop-addr-query`<br>
+`draft-jabley-dnsop-bundle-query`<br>
 Joe Abley (Cloudflare)
 
-not yet submitted · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-addr-query)
+[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-bundle-query/draft-jabley-dnsop-bundle-query.html) · not yet submitted · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-bundle-query)
 
-> In the DNS, a single domain name can be associated with multiple addresses.  Each address belongs to a single address family, such as IPv4 or IPv6.  In the case where a name maps to addresses from different address families, retrieving all addresses requires multiple separate queries, one per address family, since the addresses for each address family are published separately in the DNS in different resource record sets, each with their own type. This requires a client that wants to obtain all addresses to make multiple queries.
+> A DNS client that wants to use a domain name usually needs several RRSets associated with it, such as A and AAAA for addresses, HTTPS for web services, or MX for mail. Today the client has to decide for itself which RRSets to ask for, and asks for each of them using a specific QTYPE.
 >
-> This document describes the implementation and deployment a new, meta query type that allows the initiator of a query to send a single query and the responder to reply with the set of all IPv4 and IPv6 addresses that exist at the query name.
+> This document specifies BUNDLE, a pseudo query type. A query with QTYPE=BUNDLE asks the responder to return the RRSets that it considers most useful for the query name, in a single response. The selection is made by the responder, which may have context about the name that the client lacks.
+>
+> Existing DNS software does not handle unknown query types in this range consistently, so initiators discover support before using BUNDLE, and fall back to separate queries whenever a response suggests that support is missing.
+
+### Continuing to Reduce Support for ANY Queries in the DNS
+
+`draft-jabley-dnsop-no-longer-support-any`<br>
+Joe Abley (Cloudflare), Brian Haberman (Fastly)
+
+[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-no-longer-support-any/draft-jabley-dnsop-no-longer-support-any.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-no-longer-support-any/): -00, 2026-08-06 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-no-longer-support-any)
+
+> The DNS specification from its earliest day supported a special query type (QTYPE) ANY. The handling of queries with QTYPE=ANY is observed to vary between implementations. Queries with QTYPE=ANY are known to facilitate amplification that can be abused and used by malicious actors to attack third parties, and minimally-sized responses are often constructed in order to mitigate those security risks.  While queries with QTYPE=ANY can be used for troubleshooting in some cases, the substantial inconsistency in how such queries are handled makes them at best an unreliable signal. This document continues a careful and gradual process of dropping support for QTYPE=ANY from the DNS.
 
 ## Post-Quantum DNSSEC
 
@@ -52,7 +63,7 @@ Joe Abley (Cloudflare)
 
 [Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-selective-rrsig/draft-jabley-dnsop-selective-rrsig.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-selective-rrsig/): -00, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-selective-rrsig)
 
-> Signatures made with post-quantum algorithms are much larger than those made with the traditional algorithms in common use with DNSSEC. A zone that is signed with both kinds of algorithm during a transition produces responses that some resolvers, and some of the networks between them and authoritative servers, cannot receive reliably over UDP. This document allows an authoritative server to omit some of the RRSIG records that cover an RRset in a response sent over UDP, provided that at least one signature remains that every conforming validator is able to use. Responses with omitted signatures are marked with an Extended DNS Error, and are never sent over stream transports, so that a resolver that wants every signature can always obtain them. Zone signing requirements are unchanged, and validators need no change to validate the responses. This document updates RFC 4035.
+> Signatures made with post-quantum algorithms are much larger than those made with the traditional algorithms in common use with DNSSEC. A zone that is signed with both kinds of algorithm during a transition produces responses that some resolvers, and some of the networks between them and authoritative servers, cannot receive reliably over UDP. This document allows an authoritative server to omit some of the RRSIG records that cover an RRSet in a response sent over UDP, provided that at least one signature remains that every conforming validator is able to use. Responses with omitted signatures are marked with an Extended DNS Error, and are never sent over stream transports, so that a resolver that wants every signature can always obtain them. Zone signing requirements are unchanged, and validators need no change to validate the responses. This document updates RFC 4035.
 
 ### Acceptance of DNSSEC Parameters in EPP
 
