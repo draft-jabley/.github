@@ -45,7 +45,9 @@ Joe Abley (Cloudflare)
 
 [Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-local-signing-algorithm-policy/draft-jabley-dnsop-local-signing-algorithm-policy.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-local-signing-algorithm-policy/): -01, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-local-signing-algorithm-policy)
 
-> Security-aware resolvers validate signatures, where available, in order to protect their clients from inauthentic data.  DNSSEC treats all algorithms as equal when it comes to validation, such that a single valid signature is considered sufficient proof of authenticity, and data are only to be judged to be inauthentic if all available signatures are found to be invalid. However, a resolver might have a different local policy, e.g. in its handling of post-quantum signatures.  This document discusses such local policy and defines an Extended DNS Error that a resolver can use to indicate to a client that a response failed validation because of it.
+> Security-aware resolvers validate signatures, where available, in order to protect their clients from inauthentic data. DNSSEC treats all algorithms as equal when it comes to validation, such that a single valid signature is considered sufficient proof of authenticity, and data are only to be judged to be inauthentic if all available signatures are found to be invalid.
+>
+> However, a resolver might have a different local policy, e.g. in its handling of post-quantum signatures. This document discusses such local policy and defines an Extended DNS Error that a resolver can use to indicate to a client that a response failed validation because of it.
 
 ### A Transition Plan for Post-Quantum DNSSEC
 
@@ -54,7 +56,11 @@ Joe Abley (Cloudflare)
 
 [Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-pq-dnssec-transition/draft-jabley-dnsop-pq-dnssec-transition.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-pq-dnssec-transition/): -00, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-pq-dnssec-transition)
 
-> The cryptographic algorithms in common use with DNSSEC are expected to be vulnerable to a cryptographically relevant quantum computer. Post-quantum signature algorithms have been assigned codepoints for use with DNSSEC, but they have much larger keys or signatures, are not widely supported by validators, and cannot simply replace the algorithms in use today without leaving most validators unable to authenticate anything. This document describes a pragmatic, incremental plan for moving DNSSEC to post-quantum algorithms using mechanisms that exist or are being proposed separately: acceptance of new algorithms by registries, dual signing with selective inclusion of signatures in responses, an opt-in validation policy for resolvers that want post-quantum protection, and the eventual retirement of traditional algorithms. It is candid about what each phase does and does not protect against. The plan does not choose a post-quantum algorithm.
+> The cryptographic algorithms in common use with DNSSEC are expected to be vulnerable to a cryptographically relevant quantum computer. Post-quantum signature algorithms have been assigned codepoints for use with DNSSEC, but they have much larger keys or signatures, are not widely supported by validators, and cannot simply replace the algorithms in use today without leaving most validators unable to authenticate anything.
+>
+> This document describes a pragmatic, incremental plan for moving DNSSEC to post-quantum algorithms using mechanisms that exist or are being proposed separately: acceptance of new algorithms by registries, dual signing with selective inclusion of signatures in responses, an opt-in validation policy for resolvers that want post-quantum protection, and the eventual retirement of traditional algorithms. The first three are workstreams that can proceed in parallel.
+>
+> This document is open about what each part does and does not protect against. The plan does not choose a post-quantum algorithm.
 
 ### Selective Inclusion of DNSSEC Signatures in Authoritative Responses
 
@@ -63,7 +69,11 @@ Joe Abley (Cloudflare)
 
 [Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-selective-rrsig/draft-jabley-dnsop-selective-rrsig.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-selective-rrsig/): -00, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-selective-rrsig)
 
-> Signatures made with post-quantum algorithms are much larger than those made with the traditional algorithms in common use with DNSSEC. A zone that is signed with both kinds of algorithm during a transition produces responses that some resolvers, and some of the networks between them and authoritative servers, cannot receive reliably over UDP. This document allows an authoritative server to omit some of the RRSIG records that cover an RRSet in a response sent over UDP, provided that at least one signature remains that every conforming validator is able to use. Responses with omitted signatures are marked with an Extended DNS Error, and are never sent over stream transports, so that a resolver that wants every signature can always obtain them. Zone signing requirements are unchanged, and validators need no change to validate the responses. This document updates RFC 4035.
+> Signatures made with post-quantum algorithms are much larger than those made with the traditional algorithms in common use with DNSSEC. A zone that is signed with both kinds of algorithm during a transition produces responses that some resolvers, and some of the networks between them and authoritative servers, cannot receive reliably over UDP.
+>
+> This document allows an authoritative server to omit some of the RRSIG records that cover an RRSet in a response sent over UDP, provided that at least one signature remains that every conforming validator is able to use. Responses with omitted signatures are marked with an Extended DNS Error, and are never sent over stream transports, so that a resolver that wants every signature can always obtain them.
+>
+> Zone signing requirements are unchanged, and validators need no change to validate the responses. This document updates RFC 4035.
 
 ### Acceptance of DNSSEC Parameters in EPP
 
@@ -72,7 +82,9 @@ Joe Abley (Cloudflare)
 
 [Editor's copy](https://draft-jabley.github.io/draft-jabley-regext-allowable-dnssec-parameters/draft-jabley-regext-allowable-dnssec-parameters.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-regext-allowable-dnssec-parameters/): -03, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-regext-allowable-dnssec-parameters)
 
-> The Extensible Provisioning Protocol (EPP) is used to submit DNSSEC parameters for domain names to domain name registries. Registries and registrars often restrict the values they accept, and those restrictions vary from registry to registry. The resulting uncertainty makes it difficult for DNS operators to adopt new algorithms. This document recommends that registries and registrars base their acceptance policies on the IANA registries for DNSSEC algorithms and digest types, and distinguishes between values that can be accepted without any local implementation, which are to be accepted unless denied, and values that require the registry to implement something first, which may be rejected until it has done so. It also describes how this policy relates to existing recommendations for CDS and CDNSKEY processing.
+> The Extensible Provisioning Protocol (EPP) is used to submit DNSSEC parameters for domain names to domain name registries. Registries and registrars often restrict the values they accept, and those restrictions vary from registry to registry. The resulting uncertainty makes it difficult for DNS operators to adopt new algorithms.
+>
+> This document recommends that registries and registrars base their acceptance policies on the IANA registries for DNSSEC algorithms and digest types, and distinguishes between values that can be accepted without any local implementation, which are to be accepted unless denied, and values that require the registry to implement something first, which may be rejected until it has done so. It also describes how this policy relates to existing recommendations for CDS and CDNSKEY processing.
 
 ## Routing
 
