@@ -36,6 +36,17 @@ Joe Abley (Cloudflare), Brian Haberman (Fastly)
 
 > The DNS specification from its earliest day supported a special query type (QTYPE) ANY. The handling of queries with QTYPE=ANY is observed to vary between implementations. Queries with QTYPE=ANY are known to facilitate amplification that can be abused and used by malicious actors to attack third parties, and minimally-sized responses are often constructed in order to mitigate those security risks.  While queries with QTYPE=ANY can be used for troubleshooting in some cases, the substantial inconsistency in how such queries are handled makes them at best an unreliable signal. This document continues a careful and gradual process of dropping support for QTYPE=ANY from the DNS.
 
+### DNS Names for Multicast Addresses
+
+`draft-jabley-multicast-ptr`<br>
+Joe Abley (Cloudflare), Tim Wicinski, Peter Koch (DENIC eG), Leo Vegoda
+
+[Editor's copy](https://draft-jabley.github.io/draft-jabley-multicast-ptr/draft-jabley-multicast-ptr.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-multicast-ptr/): -00, 2014-04-21 · [Source](https://github.com/draft-jabley/draft-jabley-multicast-ptr)
+
+> Some of the IPv4 multicast addresses assigned by the IANA have names in the Domain Name System (DNS), but many do not, and no IPv6 multicast address has one.
+>
+> This document adds a DNS label to the IANA's multicast address registries, and specifies how those labels are used to publish names for individually assigned multicast addresses in both address families. The names are published in a new domain, MCAST.ARPA, which replaces MCAST.NET. This document updates RFC 3307, RFC 5771 and RFC 7346.
+
 ## Post-Quantum DNSSEC
 
 ### Supporting Post-Quantum Algorithms in DNSSEC with Local Resolver Policy
