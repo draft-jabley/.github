@@ -158,7 +158,7 @@ meta_md()
     }
 
     function flush() {
-      if (n > 0 || o != "")
+      if (full != "" || n != "" || o != "")
         printf "author\t%s\t%s\n", (full != "" ? full : n), o
       full = ""
       n = ""
