@@ -27,6 +27,19 @@ Joe Abley (Cloudflare)
 >
 > Existing DNS software does not handle unknown query types in this range consistently, so initiators discover support before using BUNDLE, and fall back to separate queries whenever a response suggests that support is missing.
 
+### The Empty Name in DNS Resource Record Data
+
+`draft-jabley-dnsop-empty-name`<br>
+Joe Abley (Cloudflare), Peter Thomassen (deSEC, Secure Systems Engineering)
+
+[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-empty-name/draft-jabley-dnsop-empty-name.html) · not yet submitted · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-empty-name)
+
+> Many DNS resource records include a field that contains a domain name, such as the name of a host. Several specifications use the empty name, written as a single ".", to say that there is no such thing to name. Others give the empty name a different meaning, or do not say what it means.
+>
+> This document describes a general rule for interpreting the empty name in such fields, which is that nothing is specified. It lists existing specifications that are consistent with the rule and those that are exceptions to it, and gives advice to the authors of future specifications, including those with good reason to do something different.
+>
+> This document also specifies the meaning of an empty name in the MNAME and RNAME fields of the SOA record. It updates RFC 1035 and RFC 2181 to allow those fields to be empty, and RFC 2136 to specify what a Dynamic Update client does when it finds an empty MNAME. It also requires that the root zone contain no address records for the empty name itself.
+
 ### Continuing to Reduce Support for ANY Queries in the DNS
 
 `draft-jabley-dnsop-no-longer-support-any`<br>
@@ -43,7 +56,7 @@ Joe Abley (Cloudflare), Tim Wicinski, Peter Koch (DENIC eG), Leo Vegoda
 
 [Editor's copy](https://draft-jabley.github.io/draft-jabley-multicast-ptr/draft-jabley-multicast-ptr.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-multicast-ptr/): -00, 2014-04-21 · [Source](https://github.com/draft-jabley/draft-jabley-multicast-ptr)
 
-> Some of the IPv4 multicast addresses assigned by the IANA have names in the Domain Name System (DNS), but many do not, and no IPv6 multicast address has one.
+> At the time of writing, some of the IPv4 multicast addresses assigned by the IANA have names in the Domain Name System (DNS), but many do not, and no IPv6 multicast address has one.
 >
 > This document adds a DNS label to the IANA's multicast address registries, and specifies how those labels are used to publish names for individually assigned multicast addresses in both address families. The names are published in a new domain, MCAST.ARPA, which replaces MCAST.NET. This document updates RFC 3307, RFC 5771 and RFC 7346.
 
