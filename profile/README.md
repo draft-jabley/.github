@@ -19,7 +19,7 @@ the authors.
 `draft-jabley-dnsop-bundle-query`<br>
 Joe Abley (Cloudflare)
 
-[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-bundle-query/draft-jabley-dnsop-bundle-query.html) · not yet submitted · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-bundle-query)
+[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-bundle-query/draft-jabley-dnsop-bundle-query.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-bundle-query/): -00, 2026-12-24 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-bundle-query)
 
 > A DNS client that wants to use a domain name usually needs several RRSets associated with it, such as A and AAAA for addresses, HTTPS for web services, or MX for mail. Today the client has to decide for itself which RRSets to ask for, and asks for each of them using a specific QTYPE.
 >
@@ -48,6 +48,17 @@ Joe Abley (Cloudflare), Brian Haberman (Fastly)
 [Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-no-longer-support-any/draft-jabley-dnsop-no-longer-support-any.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-no-longer-support-any/): -00, 2026-08-06 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-no-longer-support-any)
 
 > The DNS specification from its earliest day supported a special query type (QTYPE) ANY. The handling of queries with QTYPE=ANY is observed to vary between implementations. Queries with QTYPE=ANY are known to facilitate amplification that can be abused and used by malicious actors to attack third parties, and minimally-sized responses are often constructed in order to mitigate those security risks.  While queries with QTYPE=ANY can be used for troubleshooting in some cases, the substantial inconsistency in how such queries are handled makes them at best an unreliable signal. This document continues a careful and gradual process of dropping support for QTYPE=ANY from the DNS.
+>
+> This document updates RFC 1034, RFC 1035, RFC 8482 and RFC 8906.
+
+### Ordering of RRSets in CNAME Responses in the DNS
+
+`draft-jabley-dnsop-ordered-answer-section`<br>
+Joe Abley (Cloudflare), Sebastiaan Neuteboom (Cloudflare)
+
+[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-ordered-answer-section/draft-jabley-dnsop-ordered-answer-section.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-ordered-answer-section/): -03, 2026-12-24 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-ordered-answer-section)
+
+> In the DNS, recursive resolvers receive queries and formulate corresponding  responses by reference to data obtained from authoritative servers. In the case where the query name (QNAME) and class (QCLASS) in the query matches an owner name in the DNS where a canonical name (CNAME) resource record is published, the response includes both the CNAME record and the resource record set corresponding to the request's query type (QTYPE) published at the CNAME target. The ordering of these two different RRSets has not previously been clearly specified, but operational experience based on real-world client implementations confirms that the order is important.  This document updates RFC 1034 to provide a clearer specification, consistent with deployed implementations.
 
 ### DNS Names for Multicast Addresses
 
@@ -59,6 +70,15 @@ Joe Abley (Cloudflare), Tim Wicinski, Peter Koch (DENIC eG), Leo Vegoda
 > At the time of writing, some of the IPv4 multicast addresses assigned by the IANA have names in the Domain Name System (DNS), but many do not, and no IPv6 multicast address has one.
 >
 > This document adds a DNS label to the IANA's multicast address registries, and specifies how those labels are used to publish names for individually assigned multicast addresses in both address families. The names are published in a new domain, MCAST.ARPA, which replaces MCAST.NET. This document updates RFC 3307, RFC 5771 and RFC 7346.
+
+### Handling Verification Failures of TSIG-Signed DNS Messages
+
+`draft-sury-dnsop-tsig-clarify`<br>
+Ondrej Sury (ISC), Joe Abley (Cloudflare)
+
+[Editor's copy](https://draft-jabley.github.io/draft-sury-dnsop-tsig-clarify/draft-sury-dnsop-tsig-clarify.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-sury-dnsop-tsig-clarify/): -01, 2026-12-20 · [Source](https://github.com/draft-jabley/draft-sury-dnsop-tsig-clarify)
+
+> Transation Signatures (TSIG) provide a standard mechanism to sign DNS messages, so that the authenticity of messages can be verified by the system that receives them. This document updates the required behaviour of a system that receives a signed message that fails verification.
 
 ## Post-Quantum DNSSEC
 
