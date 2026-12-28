@@ -71,6 +71,26 @@ Joe Abley (Cloudflare), Tim Wicinski, Peter Koch (DENIC eG), Leo Vegoda
 >
 > This document adds a DNS label to the IANA's multicast address registries, and specifies how those labels are used to publish names for individually assigned multicast addresses in both address families. The names are published in a new domain, MCAST.ARPA, which replaces MCAST.NET. This document updates RFC 3307, RFC 5771 and RFC 7346.
 
+### An SVCB Service Parameter for Opportunistic Operator-led Transport Signaling (oots)
+
+`draft-johani-dnsop-svcb-oots`<br>
+Johan Stenstam (The Swedish Internet Foundation), Philip Homburg (NLnet Labs), Joe Abley (Cloudflare)
+
+[Editor's copy](https://draft-jabley.github.io/draft-johani-dnsop-svcb-oots/draft-johani-dnsop-svcb-oots.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-johani-dnsop-svcb-oots/): -00, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-johani-dnsop-svcb-oots)
+
+> Operators of authoritative DNS servers can use SVCB records to publish the encrypted transports that a nameserver accepts. An operator that is still building capacity might want only some of its queries to arrive over those transports.
+>
+> This document specifies "oots", a Service Parameter Key for SVCB records that allows an operator to publish the approximate share of queries that resolvers should send using each transport. It is intended for experiments with load during the transition to encrypted transports, and not for permanent use in production.
+
+### Authoritative DNS Transport Signaling
+
+`draft-johani-dnsop-transport-signaling`<br>
+Johan Stenstam (The Swedish Internet Foundation), Leon Fernandez (The Swedish Internet Foundation), Erik Bergström (The Swedish Internet Foundation), Philip Homburg (NLnet Labs), Sara Dickinson (Sinodun IT), Joe Abley (Cloudflare)
+
+[Editor's copy](https://draft-jabley.github.io/draft-johani-dnsop-transport-signaling/draft-johani-dnsop-transport-signaling.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-johani-dnsop-transport-signaling/): -03, 2026-11-02 · [Source](https://github.com/draft-jabley/draft-johani-dnsop-transport-signaling)
+
+> Operators of authoritative DNS servers can offer DNS service over encrypted transports as well as over UDP and TCP. This document describes how an operator uses SVCB records to publish the encrypted transports that a nameserver accepts, and how a recursive resolver obtains and uses those records.
+
 ### Handling Verification Failures of TSIG-Signed DNS Messages
 
 `draft-sury-dnsop-tsig-clarify`<br>
@@ -87,7 +107,7 @@ Ondrej Sury (ISC), Joe Abley (Cloudflare)
 `draft-jabley-dnsop-local-signing-algorithm-policy`<br>
 Joe Abley (Cloudflare)
 
-[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-local-signing-algorithm-policy/draft-jabley-dnsop-local-signing-algorithm-policy.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-local-signing-algorithm-policy/): -01, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-local-signing-algorithm-policy)
+[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-local-signing-algorithm-policy/draft-jabley-dnsop-local-signing-algorithm-policy.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-local-signing-algorithm-policy/): -02, 2026-12-28 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-local-signing-algorithm-policy)
 
 > Security-aware resolvers validate signatures, where available, in order to protect their clients from inauthentic data. DNSSEC treats all algorithms as equal when it comes to validation, such that a single valid signature is considered sufficient proof of authenticity, and data are only to be judged to be inauthentic if all available signatures are found to be invalid.
 >
@@ -98,7 +118,7 @@ Joe Abley (Cloudflare)
 `draft-jabley-dnsop-pq-dnssec-transition`<br>
 Joe Abley (Cloudflare)
 
-[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-pq-dnssec-transition/draft-jabley-dnsop-pq-dnssec-transition.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-pq-dnssec-transition/): -00, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-pq-dnssec-transition)
+[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-pq-dnssec-transition/draft-jabley-dnsop-pq-dnssec-transition.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-pq-dnssec-transition/): -01, 2026-12-28 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-pq-dnssec-transition)
 
 > The cryptographic algorithms in common use with DNSSEC are expected to be vulnerable to a cryptographically relevant quantum computer. Post-quantum signature algorithms have been assigned codepoints for use with DNSSEC, but they have much larger keys or signatures, are not widely supported by validators, and cannot simply replace the algorithms in use today without leaving most validators unable to authenticate anything.
 >
@@ -111,7 +131,7 @@ Joe Abley (Cloudflare)
 `draft-jabley-dnsop-selective-rrsig`<br>
 Joe Abley (Cloudflare)
 
-[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-selective-rrsig/draft-jabley-dnsop-selective-rrsig.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-selective-rrsig/): -00, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-selective-rrsig)
+[Editor's copy](https://draft-jabley.github.io/draft-jabley-dnsop-selective-rrsig/draft-jabley-dnsop-selective-rrsig.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-dnsop-selective-rrsig/): -01, 2026-12-28 · [Source](https://github.com/draft-jabley/draft-jabley-dnsop-selective-rrsig)
 
 > Signatures made with post-quantum algorithms are much larger than those made with the traditional algorithms in common use with DNSSEC. A zone that is signed with both kinds of algorithm during a transition produces responses that some resolvers, and some of the networks between them and authoritative servers, cannot receive reliably over UDP.
 >
@@ -124,7 +144,7 @@ Joe Abley (Cloudflare)
 `draft-jabley-regext-allowable-dnssec-parameters`<br>
 Joe Abley (Cloudflare)
 
-[Editor's copy](https://draft-jabley.github.io/draft-jabley-regext-allowable-dnssec-parameters/draft-jabley-regext-allowable-dnssec-parameters.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-regext-allowable-dnssec-parameters/): -03, 2026-12-18 · [Source](https://github.com/draft-jabley/draft-jabley-regext-allowable-dnssec-parameters)
+[Editor's copy](https://draft-jabley.github.io/draft-jabley-regext-allowable-dnssec-parameters/draft-jabley-regext-allowable-dnssec-parameters.html) · [Datatracker](https://datatracker.ietf.org/doc/draft-jabley-regext-allowable-dnssec-parameters/): -04, 2026-12-28 · [Source](https://github.com/draft-jabley/draft-jabley-regext-allowable-dnssec-parameters)
 
 > The Extensible Provisioning Protocol (EPP) is used to submit DNSSEC parameters for domain names to domain name registries. Registries and registrars often restrict the values they accept, and those restrictions vary from registry to registry. The resulting uncertainty makes it difficult for DNS operators to adopt new algorithms.
 >
@@ -135,11 +155,11 @@ Joe Abley (Cloudflare)
 ### Operation of Anycast Services
 
 `draft-jabley-grow-rfc4786bis`<br>
-Joe Abley (Cloudflare), Kurtis Lindqvist (ICANN)
+Joe Abley (Cloudflare), Kurtis Lindqvist (ICANN), Bryton Herdes (Cloudflare)
 
 [Editor's copy](https://draft-jabley.github.io/draft-jabley-grow-rfc4786bis/draft-jabley-grow-rfc4786bis.html) · not yet submitted · [Source](https://github.com/draft-jabley/draft-jabley-grow-rfc4786bis)
 
-> As the Internet has grown, many services with high availability requirements have come to be distributed using anycast. RFC 4786 described the operation of such services at a time when anycast was used mainly for the DNS, and when a change of route in the middle of a transaction was treated as a rare nuisance to be warned about.
+> As the Internet has grown, many services with high availability requirements have come to be distributed using anycast. RFC 4786 described the operation of such services at a time when anycast was used mainly for the Domain Name System (DNS), and when stateful services on anycast IP addresses were less commonly deployed.
 >
 > Twenty years later anycast carries long-lived, stateful, encrypted sessions, is used for the source addresses of outbound traffic as well as for the destination addresses of services, and is deployed by operators who engineer flow stability rather than hope for it. This document updates the guidance accordingly. It retains the routing and operational advice of RFC 4786 that remains sound, adds guidance on anticipating, measuring and repairing flows disrupted by routing change, and revisits the use of anycast in routing security and in the mitigation of denial-of-service attacks.
 >
